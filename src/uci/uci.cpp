@@ -37,6 +37,9 @@ void UCI::uciLoop() {
 
   std::string line;
   while (std::getline(std::cin, line)) {
+    if (!line.empty() && line.back() == '\r') {
+      line.pop_back();
+    }
     iss.clear();
     iss.str(line);
 
@@ -44,7 +47,7 @@ void UCI::uciLoop() {
     iss >> command;
 
     if (command == "uci") {
-      std::cout << "id name Astrove 2.0\n";
+      std::cout << "id name Astrove 3.0\n";
       std::cout << "id author Kirti Vardhan Bhushan\n";
       std::cout << "uciok\n";
     } else if (command == "isready") {

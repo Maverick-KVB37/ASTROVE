@@ -1,5 +1,6 @@
 #pragma once
 #include "types.h"
+#include <algorithm>
 #include <iostream>
 
 #define setbit(bb, sq) ((bb) |= (1ULL << (sq)))
@@ -7,20 +8,41 @@
 #define clearbit(bb, sq) ((bb) &= ~(1ULL << (sq)))
 #define togglebit(bb, sq) ((bb) ^= (1ULL << (sq)))
 
+#ifdef _MSC_VER
+#include <intrin.h>
+
+inline int popcount(Bitboard bb) { return static_cast<int>(__popcnt64(bb)); }
+
+inline Square bsf(Bitboard b) {
+  unsigned long idx;
+  _BitScanForward64(&idx, b);
+  return static_cast<Square>(idx);
+}
+
+inline Square bsr(Bitboard b) {
+  unsigned long idx;
+  _BitScanReverse64(&idx, b);
+  return static_cast<Square>(idx);
+}
+
+#define getlsb(bb) bsf(bb)
+#define getmsb(bb) bsr(bb)
+#else
 #define popcount(bb) __builtin_popcountll(bb)
 
 #define getlsb(bb) static_cast<Square>(__builtin_ctzll(bb))
 #define getmsb(bb) static_cast<Square>(63 - __builtin_clzll(bb))
+
+inline Square bsf(Bitboard b) { return Square(__builtin_ctzll(b)); }
+
+inline Square bsr(Bitboard b) { return Square(63 ^ __builtin_clzll(b)); }
+#endif
 
 inline Square poplsb(Bitboard &bb) {
   Square s = Square(getlsb(bb));
   bb &= bb - 1;
   return s;
 }
-
-inline Square bsf(Bitboard b) { return Square(__builtin_ctzll(b)); }
-
-inline Square bsr(Bitboard b) { return Square(63 ^ __builtin_clzll(b)); }
 
 // --- constants ---
 constexpr Bitboard EMPTY_BB = 0ULL;
