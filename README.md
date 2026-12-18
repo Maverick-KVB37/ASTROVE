@@ -194,10 +194,12 @@ Compatible with **Arena**, **CuteChess**, **Banksia**, **En Croissant**, and all
 
 ### Prerequisites
 
-- **C++17** compatible compiler (GCC 7+, Clang 5+, MSVC 2017+)
-- **Make** (GNU Make recommended)
+- **C++17** compatible compiler (GCC 7+ / MinGW-w64, Clang 5+, or MSVC 2017+)
+- **Make** (GNU Make on Linux/MSYS2, or `mingw32-make` on Windows)
 
-### Build Commands
+### Build Commands (Linux & Windows)
+
+The `makefile` automatically detects Linux vs. Windows (`ASTROVENEW` on Linux, statically linked `ASTROVENEW.exe` on Windows):
 
 ```bash
 # Clone the repository
@@ -205,7 +207,8 @@ git clone https://github.com/Maverick-KVB37/ASTROVE.git
 cd ASTROVE
 
 # Standard optimized build (recommended)
-make
+make            # Linux / MSYS2 / Git Bash
+mingw32-make    # Windows Command Prompt / PowerShell (MinGW-w64)
 
 # Release build with maximum optimizations
 make release
@@ -218,6 +221,18 @@ make pgo
 
 # Clean build artifacts
 make clean
+```
+
+#### Direct Static Windows Build (without Make)
+
+```powershell
+# MinGW-w64 (zero missing DLL dependencies)
+g++ -O3 -std=c++17 -march=native -flto -DNDEBUG -funroll-loops -ffast-math -static -pthread src/main.cpp src/board/*.cpp src/core/*.cpp src/evaluation/*.cpp src/ordering/*.cpp src/search/*.cpp src/table/*.cpp src/uci/*.cpp -o ASTROVENEW.exe
+```
+
+```bat
+:: MSVC (Developer Command Prompt for VS)
+cl /std:c++17 /O2 /DNDEBUG /EHsc src\main.cpp src\board\*.cpp src\core\*.cpp src\evaluation\*.cpp src\ordering\*.cpp src\search\*.cpp src\table\*.cpp src\uci\*.cpp /Fe:ASTROVENEW.exe
 ```
 
 ### Build Targets
@@ -237,8 +252,11 @@ make clean
 ### Running the Engine
 
 ```bash
-# Start the engine in UCI mode
-./ASTROVE
+# Linux
+./ASTROVENEW
+
+# Windows
+ASTROVENEW.exe
 ```
 
 ### Example UCI Session

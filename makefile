@@ -23,8 +23,31 @@ SRC_DIR := src
 BUILD_DIR := build
 BIN_DIR := .
 
-# Target executable
+# Target executable & OS-specific settings
 TARGET := $(BIN_DIR)/ASTROVENEW
+ifeq ($(OS),Windows_NT)
+  TARGET := $(BIN_DIR)/ASTROVENEW.exe
+  LDFLAGS += -static -pthread
+  ifeq ($(findstring /,$(SHELL)),)
+    MKDIR = if not exist "$(subst /,\,$1)" mkdir "$(subst /,\,$1)"
+    RM_DIR = if exist "$(subst /,\,$1)" rmdir /s /q "$(subst /,\,$1)"
+    RM_FILE = if exist "$(subst /,\,$1)" del /f /q "$(subst /,\,$1)"
+    RUN_BIN = $(subst /,\,$(TARGET))
+    NULL_DEV = NUL
+  else
+    MKDIR = mkdir -p $1
+    RM_DIR = rm -rf $1
+    RM_FILE = rm -f $1
+    RUN_BIN = ./$(TARGET)
+    NULL_DEV = /dev/null
+  endif
+else
+  MKDIR = mkdir -p $1
+  RM_DIR = rm -rf $1
+  RM_FILE = rm -f $1
+  RUN_BIN = ./$(TARGET)
+  NULL_DEV = /dev/null
+endif
 
 all: $(TARGET)
 
@@ -63,7 +86,7 @@ all: $(TARGET)
 
 # Create directories
 $(DIRS):
-	@mkdir -p $@
+	@$(call MKDIR,$@)
 
 # Link executable
 $(TARGET): $(OBJECTS) | $(BIN_DIR)
@@ -80,8 +103,8 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | $(DIRS)
 .PHONY: clean
 clean:
 	@echo "Cleaning build artifacts..."
-	@rm -rf $(BUILD_DIR)
-	@rm -f $(TARGET)
+	@$(call RM_DIR,$(BUILD_DIR))
+	@$(call RM_FILE,$(TARGET))
 	@echo "Clean complete"
 
 # Debug build
@@ -100,11 +123,11 @@ pgo:
 	@echo "Building with PGO..."
 	$(MAKE) CXXFLAGS="$(CXXFLAGS) -fprofile-generate" LDFLAGS="$(LDFLAGS) -fprofile-generate"
 	@echo "Running profiling..."
-	./$(TARGET) bench > /dev/null 2>&1 || true
+	$(RUN_BIN) bench > $(NULL_DEV) 2>&1 || true
 	@echo "Rebuilding with profile data..."
 	$(MAKE) clean
 	$(MAKE) CXXFLAGS="$(CXXFLAGS) -fprofile-use" LDFLAGS="$(LDFLAGS) -fprofile-use"
-	@rm -f *.gcda
+	@$(call RM_FILE,*.gcda)
 
 # Install (optional)
 .PHONY: install
@@ -116,7 +139,7 @@ install: release
 # Run engine
 .PHONY: run
 run: $(TARGET)
-	./$(TARGET)
+	$(RUN_BIN)
 
 # Show help
 .PHONY: help

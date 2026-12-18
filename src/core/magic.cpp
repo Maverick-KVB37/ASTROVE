@@ -1,4 +1,5 @@
 #include "magic.h"
+#include "bitboard.h"
 #include "types.h"
 
 namespace Astrove::magic {
@@ -15,7 +16,7 @@ inline Bitboard get_blocker_permutation(int index, int bits, Bitboard mask) {
 
   Bitboard temp_mask = mask;
   for (int i = 0; i < bits; ++i) {
-    bit_indices[i] = __builtin_ctzll(temp_mask);
+    bit_indices[i] = static_cast<int>(bsf(temp_mask));
     temp_mask &= temp_mask - 1;
   }
 
